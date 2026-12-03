@@ -298,6 +298,27 @@ To globally suppress findings across all files being checked, pass a comma-separ
 python3 -m dayamlchecker --suppress accessibility,EG101 path/to/interview.yml
 ```
 
+## Repeated external side effects
+
+docassemble can run a code block again as the interview continues. Without a
+check to prevent repeats, a call can send the same email, text, or fax multiple
+times, or create duplicate database records or interview sessions.
+
+WG125 warns about unguarded messaging (`send_email`, `send_sms`, `send_fax`),
+`create_session`, and recognized HTTP writes in interview Python. HTTP recognition
+covers requests/httpx module calls, locally constructed Session/Client objects,
+and DAWeb objects declared in the same YAML file or constructed in the code block.
+DAWeb declarations can appear before or after the calling block; generic DAWeb
+blocks recognize `x`. POST, PUT, PATCH, and DELETE are checked; GET/HEAD/OPTIONS
+are excluded. Explicit `task=` values on DAWeb and email/SMS calls must match a
+controlling task guard.
+
+The check does not follow included files, custom API wrappers, or client instances
+constructed in another code block. It does not prove task completion or endpoint
+idempotency. Ordinary background jobs and snapshot storage are not blanket
+warnings. Suppress intentional repetition with `WG125`; choose task keys and
+success criteria appropriate to each action.
+
 ## Attachment Mako checks
 
 Normal validation compiles the Mako in `attachment` and `attachments` text, including

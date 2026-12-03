@@ -1,0 +1,22 @@
+# Source: https://github.com/SuffolkLITLab/docassemble-ClinicIntakeApp/blob/fe1dc6204f7995e5a35dffaf4bbfcbcdcd3d70a2/docassemble/ClinicIntakeApp/data/questions/clinic_intake_app.yml
+# Selected declaration/send blocks; provider account and sender literals replaced with test variable names.
+objects:
+  - web: DAWeb.using(base_url=get_config("telnyx").get("url"), json_body=False, on_failure='raise')
+---
+code: |
+  data = {'media_url': url_of("JDC_HIPAA_Improved.pdf"),
+    'connection_id': test_connection_id,
+    'to': hospital_fax_formatted,
+    'from': test_from_number}
+  headers = {'Authorization': f'Bearer {get_config("telnyx").get("api key")}',
+             'Content-Type': 'application/x-www-form-urlencoded'
+             }
+  try:
+    result = web.post('faxes',
+                      data=data,
+                      headers=headers,
+                      json_body=False,
+                      )
+  except DAWebError as e:
+    result = e.response_json
+  got_result = True

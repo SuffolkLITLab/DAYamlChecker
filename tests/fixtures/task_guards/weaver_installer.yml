@@ -1,0 +1,36 @@
+# Source: https://github.com/SuffolkLITLab/docassemble-ALWeaver/blob/235eedc34852a3534981a1a30a93317cba326c77/docassemble/ALWeaver/data/questions/assembly_line.yml
+# Original installer declaration and selected event blocks; other declarations omitted.
+objects:
+  - installer: DAWeb.using(base_url=get_config('url root',"https://" + get_config('external hostname',"")) + "/api" )
+---
+event: uninstall_package_event
+code: |
+  data = {
+    "key": install_packages_api_key,
+    "package": "docassemble." + interview.package_title,
+  }
+  status = installer.delete("package", data=data)
+  background_response()
+---
+event: install_package_event
+code: |
+  data = {"key": install_packages_api_key}
+  files = {"zip": interview_package_download}
+  status = installer.post("package", data=data, files=files, task="install package")
+  # clear the interview cache
+  installer.post("clear_cache", data={"key": install_packages_api_key})
+  background_response_action("save_status_to_answers", status=status)
+---
+event: set_final_package_install_status
+code: |
+  data = {"key": install_packages_api_key, "task_id": install_step1_status.get("task_id")}
+  task_status = installer.get("package_update_status", data=data)
+  if task_status:
+    task_complete = task_status.get("status") == "completed"
+    task_succeeded = task_status.get("ok") == True
+    log(str(task_status))
+  if task_status and task_complete:
+    if task_complete:
+      log("Installation finished. Success: " + str(task_status.get("ok")))
+      background_response("refresh")
+  background_response_action()
