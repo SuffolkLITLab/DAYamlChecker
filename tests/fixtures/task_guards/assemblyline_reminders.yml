@@ -1,0 +1,39 @@
+# Source: https://github.com/SuffolkLITLab/docassemble-AssemblyLine/blob/fdc7c6e9355e7433e9acb8521a6e3202dc39759e/docassemble/AssemblyLine/data/questions/al_reminders.yml
+# Unmodified selected blocks; surrounding interview omitted.
+only sets: al_reminders_cron_daily
+code: |
+  if al_user_wants_reminders:
+    import time
+    from random import random
+
+    # Avoid all of the interviews using up resources at the same time, vary the start time a bit
+    time.sleep(random() * 10)
+    log("Running cron")
+    for reminder in al_reminders:
+      if today() >= as_datetime(
+        al_reminders[reminder]["date"]
+      ) and task_not_yet_performed(f"al_reminder_{reminder}"):
+        if al_user_preferred_reminder_formats.get(
+          "email"
+        ) and task_not_yet_performed(f"al_reminder_{reminder}_email"):
+          if not send_email(
+            to=al_user_reminder_email,
+            template=value(al_reminders[reminder]["email template"]),
+            task=f"al_reminder_{reminder}_email",
+          ):
+            log(
+              f"{ all_variables(special='metadata').get('title', AL_ORGANIZATION_TITLE) }: Couldn't send reminder to { showifdef('users[0]') } via {al_user_reminder_email}"
+            )
+        if al_user_preferred_reminder_formats.get("sms") and task_not_yet_performed(
+          f"al_reminder_{reminder}_sms"
+        ):
+          if not send_sms(
+            to=al_user_reminder_phone,
+            template=value(al_reminders[reminder]["sms template"]),
+            task=f"al_reminder_{reminder}_sms",
+          ):
+            log(
+              f"{ all_variables(special='metadata').get('title', AL_ORGANIZATION_TITLE) }: Couldn't send reminder to { showifdef('users[0]') } via {al_user_reminder_phone}"
+            )
+        mark_task_as_performed(f"al_reminder_{reminder}")
+  al_reminders_cron_daily = True

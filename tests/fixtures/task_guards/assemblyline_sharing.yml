@@ -1,0 +1,30 @@
+# Source: https://github.com/SuffolkLITLab/docassemble-AssemblyLine/blob/fdc7c6e9355e7433e9acb8521a6e3202dc39759e/docassemble/AssemblyLine/data/questions/al_visual.yml
+# Unmodified selected blocks; surrounding interview omitted.
+need:
+  - al_share_answers_message_template
+  - al_tell_a_friend_message_template
+code: |
+  if al_how_share_link == "email_or_sms":
+    if phone_number_is_valid(share_interview_contact_method):
+      if al_sharing_type == "tell_friend":
+        success = send_sms(
+          to=share_interview_contact_method,
+          template=al_tell_a_friend_message_template,
+        )
+      else:
+        success = send_sms(
+          to=share_interview_contact_method,
+          template=al_share_answers_message_template,
+        )
+    else:
+      if al_sharing_type == "tell_friend":
+        success = send_email(
+          to=share_interview_contact_method,
+          template=al_tell_a_friend_message_template,
+        )
+      else:
+        success = send_email(
+          to=share_interview_contact_method,
+          template=al_share_answers_message_template,
+        )
+  al_did_share_form = True
