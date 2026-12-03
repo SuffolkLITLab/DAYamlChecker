@@ -278,8 +278,7 @@ Template-aware formatting is outside this feature's scope.
 
 Use `--complexity` to review single-use generic objects, question logic modifiers,
 and question-level validation. Helper-shadowing warning WG124 runs by default.
-See [paired examples and scope decisions](docs/complexity-review.md) before
-turning these advisory checks into project policy.
+These are advisory checks; review findings before changing interview logic.
 
 ## Suppressing checks
 
