@@ -300,10 +300,20 @@ python3 -m dayamlchecker --suppress accessibility,EG101 path/to/interview.yml
 
 ## Repeated external side effects
 
-WG125 warns about unguarded `send_email`, `send_sms`, and recognized requests/httpx
-write calls in interview Python. It recognizes controlling task guards and
-matching task names. It does not follow application wrappers or prove task
-completion; intentional repeated calls can be suppressed with `WG125`.
+WG125 warns about unguarded messaging (`send_email`, `send_sms`, `send_fax`),
+`create_session`, and recognized HTTP writes in interview Python. HTTP recognition
+covers requests/httpx module calls, locally constructed Session/Client objects,
+and DAWeb objects declared in the same YAML file or constructed in the code block.
+DAWeb declarations can appear before or after the calling block; generic DAWeb
+blocks recognize `x`. POST, PUT, PATCH, and DELETE are checked; GET/HEAD/OPTIONS
+are excluded. Explicit `task=` values on DAWeb and email/SMS calls must match a
+controlling task guard.
+
+The check does not follow included files, custom API wrappers, or client instances
+constructed in another code block. It does not prove task completion or endpoint
+idempotency. Ordinary background jobs and snapshot storage are not blanket
+warnings. Suppress intentional repetition with `WG125`; choose task keys and
+success criteria appropriate to each action.
 
 ## Attachment Mako checks
 

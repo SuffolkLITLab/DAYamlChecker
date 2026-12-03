@@ -461,8 +461,8 @@ MESSAGE_DEFINITIONS: dict[str, MessageDefinition] = {
         template=(
             "`{call_name}` may repeat when docassemble re-evaluates this block; "
             "guard it with task_not_yet_performed(task_name) and record successful "
-            "completion using the same task name (task= for send_email/send_sms, "
-            "or mark_task_as_performed() after a successful API call)"
+            "completion using the same task name (task= for send_email/send_sms/DAWeb, "
+            "or mark_task_as_performed() after confirming success)"
         ),
     ),
     MessageId.PYTHON_CODE_TYPE: MessageDefinition(
