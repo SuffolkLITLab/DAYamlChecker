@@ -1,0 +1,27 @@
+# Source: https://github.com/SuffolkLITLab/docassemble-ALMassachusetts/blob/6f59690440e83bb9671115a0119e9010002c92f1/docassemble/ALMassachusetts/data/questions/al_massachusetts.yml#L65
+if: |
+  # this should only be reached if the user's address is out of state
+  not len(all_matches) and all_courts.filter_courts(allowed_courts) 
+sets:
+  - trial_court
+id: choose a court (no matching courts found)
+question: |
+  % if al_form_type == 'starts_case':
+  What court do you want to file in?
+  % elif al_form_type == 'appeal':
+  What is the name of the trial court your case was originally filed in?
+  % else:
+  What court is your case in?
+  % endif
+subquestion: |
+  % if not al_form_type == 'starts_case':
+  Look at your court paperwork. Match the name listed
+  there.
+  % endif
+  
+  ${ collapse_template(how_to_pick_court_help_template) }
+fields:
+  - no label: trial_court
+    datatype: object
+    object labeler: court_short_label
+    choices: all_courts.filter_courts(allowed_courts)

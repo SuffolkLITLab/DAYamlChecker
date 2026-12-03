@@ -62,7 +62,6 @@ def test_collection_types_and_object_type_are_reuse():
     [
         "if: eligible",
         "need: details",
-        "sets: client.name",
         "undefine: cached_result",
         "reconsider: True",
     ],
@@ -207,4 +206,4 @@ def test_real_interview_patterns(filename, code, expected):
 
     source = (Path(__file__).parent / "fixtures" / "complexity" / filename).read_text()
     assert (code in codes(source)) is expected
-    assert code not in codes(source, enabled=False)
+    assert (code in codes(source, enabled=False)) is (filename == "related_cases.yml")

@@ -59,6 +59,7 @@ class MessageId(StrEnum):
 
     SINGLE_USE_GENERIC_OBJECT = "single_use_generic_object"
     QUESTION_LOGIC_MODIFIER = "question_logic_modifier"
+    INTERMEDIATE_VARIABLE = "intermediate_variable"
     COMPLEX_VALIDATION_CODE = "complex_validation_code"
     SHADOWED_COMMON_HELPER = "shadowed_common_helper"
     UNKNOWN_KEYS = "unknown_keys"
@@ -654,7 +655,7 @@ MESSAGE_DEFINITIONS: dict[str, MessageDefinition] = {
         severity=Severity.WARNING,
         finding_class=FindingClass.GENERAL,
         summary="Review whether this generic object is reused",
-        template="Only one `{class_name}` (`{instance}`) is listed in this file's `objects:` blocks. If this block is only for `{instance}` and is not meant as a fallback, consider writing it for `{instance}` directly. Keep `generic object` if it handles a shared pattern, subclasses, repeated items, or objects from code or other files.",
+        template="{advice}",
     ),
     MessageId.QUESTION_LOGIC_MODIFIER: MessageDefinition(
         code="WG315",
@@ -668,7 +669,14 @@ MESSAGE_DEFINITIONS: dict[str, MessageDefinition] = {
         severity=Severity.WARNING,
         finding_class=FindingClass.GENERAL,
         summary="Question-level validation needs review",
-        template="Check whether field options such as `min`, `max`, or `validate` can handle this check. Keep question-level validation when it compares answers or prepares an object for the submitted values. Review code here that sets unrelated variables or sends data elsewhere.",
+        template="{advice}",
+    ),
+    MessageId.INTERMEDIATE_VARIABLE: MessageDefinition(
+        code="WG317",
+        severity=Severity.WARNING,
+        finding_class=FindingClass.GENERAL,
+        summary="Small intermediate calculation may keep an old answer",
+        template="`{name}` saves `{expression}` but is read only {usage} in this file. That saved value can stay unchanged after the user edits an answer. Consider using `({expression})` directly where it is read, keeping the parentheses. If you keep this as a live calculation, use `depends on` to refresh it. Keep intentional snapshots and check for uses in other files.",
     ),
     MessageId.SHADOWED_COMMON_HELPER: MessageDefinition(
         code="WG124",

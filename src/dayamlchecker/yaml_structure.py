@@ -3175,7 +3175,7 @@ def main(argv: Optional[list[str]] = None) -> int:
     parser.add_argument(
         "--complexity",
         action="store_true",
-        help="Review single-use generic objects, question logic modifiers, and validation code.",
+        help="Add broad complexity review suggestions to the concrete checks that run by default.",
     )
     parser.add_argument(
         "--style",
