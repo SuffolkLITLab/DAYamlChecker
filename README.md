@@ -302,7 +302,8 @@ python3 -m dayamlchecker --suppress accessibility,EG101 path/to/interview.yml
 
 WG125 warns about unguarded `send_email`, `send_sms`, and recognized requests/httpx
 write calls in interview Python. It recognizes controlling task guards and
-matching task names. See [paired examples, repository cases, and limitations](docs/task-guard-review.md).
+matching task names. It does not follow application wrappers or prove task
+completion; intentional repeated calls can be suppressed with `WG125`.
 
 ## Attachment Mako checks
 
