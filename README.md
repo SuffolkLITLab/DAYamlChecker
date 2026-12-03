@@ -315,7 +315,6 @@ so a value such as `% of income` stays plain text. It does not read external
 WA525 is retired: docassemble requires fields by default and supplies required-field
 indicators. Explicit `required: True` does not need an extra marker in the label.
 The code remains reserved for compatibility with existing suppression lists.
-See the [before/after review examples](docs/required-field-review.md).
 
 The checker includes WCAG-style checks for clear static accessibility failures in interview source. These checks run by default; use `--no-wcag` to disable them.
 
