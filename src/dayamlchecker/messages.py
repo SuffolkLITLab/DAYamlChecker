@@ -57,6 +57,11 @@ class MessageId(StrEnum):
     JS_UNKNOWN_SCREEN_FIELD_PARTIAL = "js_unknown_screen_field_partial"
     JS_VAL_ARG_NOT_QUOTED = "js_val_arg_not_quoted"
 
+    SINGLE_USE_GENERIC_OBJECT = "single_use_generic_object"
+    QUESTION_LOGIC_MODIFIER = "question_logic_modifier"
+    INTERMEDIATE_VARIABLE = "intermediate_variable"
+    COMPLEX_VALIDATION_CODE = "complex_validation_code"
+    SHADOWED_COMMON_HELPER = "shadowed_common_helper"
     UNKNOWN_KEYS = "unknown_keys"
     NO_POSSIBLE_TYPES = "no_possible_types"
     TOO_MANY_TYPES = "too_many_types"
@@ -644,6 +649,41 @@ MESSAGE_DEFINITIONS: dict[str, MessageDefinition] = {
         finding_class=FindingClass.GENERAL,
         summary="Variable target is empty",
         template="{target_key} must name a variable and cannot be empty",
+    ),
+    MessageId.SINGLE_USE_GENERIC_OBJECT: MessageDefinition(
+        code="WG314",
+        severity=Severity.WARNING,
+        finding_class=FindingClass.GENERAL,
+        summary="Review whether this generic object is reused",
+        template="{advice}",
+    ),
+    MessageId.QUESTION_LOGIC_MODIFIER: MessageDefinition(
+        code="WG315",
+        severity=Severity.WARNING,
+        finding_class=FindingClass.GENERAL,
+        summary="Review whether this question modifier is needed",
+        template="{advice}",
+    ),
+    MessageId.COMPLEX_VALIDATION_CODE: MessageDefinition(
+        code="WG316",
+        severity=Severity.WARNING,
+        finding_class=FindingClass.GENERAL,
+        summary="Question-level validation needs review",
+        template="{advice}",
+    ),
+    MessageId.INTERMEDIATE_VARIABLE: MessageDefinition(
+        code="WG317",
+        severity=Severity.WARNING,
+        finding_class=FindingClass.GENERAL,
+        summary="Small intermediate calculation may keep an old answer",
+        template="`{name}` saves `{expression}` but is read only {usage} in this file. That saved value can stay unchanged after the user edits an answer. Consider using `({expression})` directly where it is read, keeping the parentheses. If you keep this as a live calculation, use `depends on` to refresh it. Keep intentional snapshots and check for uses in other files.",
+    ),
+    MessageId.SHADOWED_COMMON_HELPER: MessageDefinition(
+        code="WG124",
+        severity=Severity.WARNING,
+        finding_class=FindingClass.GENERAL,
+        summary="Interview code overwrites a built-in name",
+        template="This code overwrites the built-in `{name}`. Other code in this interview that uses `{name}` may fail or get a different result. Use a different name.",
     ),
     MessageId.GENERALIZED_BLOCK_ALWAYS_RUNS: MessageDefinition(
         code="EG313",

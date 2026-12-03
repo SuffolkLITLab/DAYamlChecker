@@ -1,0 +1,16 @@
+# Source: https://github.com/SuffolkLITLab/docassemble-ssareportchangesletter/blob/d0e6e4d9e96cdd28e1bb63aa6dcdabc674284aa1/docassemble/ssareportchangesletter/data/questions/ssa_report_change.yml#L447
+# Excerpt; lint only. No interview or API code is executed.
+id: outside US
+continue button field: yes_expat
+question: | 
+  When were you outside of the United States?
+subquestion: |
+  Social Security asks SSI recipients to report being outside the United States for a full calendar month or at least 30 days in a row.
+fields:
+  - Date you left the United States: expat_start
+    datatype: date
+  - Date you returned to the United States: expat_end
+    datatype: date
+validation code: |
+  if expat_end < expat_start:
+    validation_error("The end date must be on or after the start date.", field="expat_end")

@@ -1,0 +1,14 @@
+# Source: https://github.com/SuffolkLITLab/docassemble-MassRentalVoucher/blob/e0896561d4acdc824be98bd80062aa59b844858b/docassemble/MassRentalVoucher/data/questions/RentalVoucher.yml#L229
+id: household count
+question: | 
+  How many people will live in the home?
+fields: 
+  - People in household: house_count
+    datatype: integer
+    min: 1
+    max: 7 
+  - note: |
+      This interview can handle a maximum of 7 people 
+validation code: |
+  if house_count < 2 and house_count > 7:
+    validation_error("This interview is set up to handle a maximum household size of 7 individuals")

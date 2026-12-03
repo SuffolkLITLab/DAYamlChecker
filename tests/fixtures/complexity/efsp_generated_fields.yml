@@ -1,0 +1,13 @@
+# Source: https://github.com/SuffolkLITLab/docassemble-EFSPIntegration/blob/567db1dffc56aa6607b83ea559f4f0dd9b127872/docassemble/EFSPIntegration/data/questions/case_search.yml#L205
+# Excerpt; lint only. No interview or API code is executed.
+sets:
+  - x.somebody.name.first
+generic object: EFCaseSearch
+id: party name
+question: |
+  Party name
+subquestion: |
+  Enter the name of a party involved in the case.
+fields:
+  code: |
+    x.somebody.name_fields(person_or_business='unknown')

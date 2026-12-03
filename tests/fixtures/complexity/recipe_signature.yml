@@ -1,0 +1,9 @@
+# Source: https://github.com/SuffolkLITLab/docassemble-ALRecipes/blob/59c6b944833f0a2dbc4963cbeed21e5403ab69e0/docassemble/ALRecipes/data/questions/Preview pdf without re-mapping.yml#L28
+# Excerpt; lint only. No interview or API code is executed.
+if: previewDone
+id: "if you are satisfied please sign your name"
+question: |  
+  If you are satisfied, please sign your name.
+signature: signature
+under: |
+  ${ clientName }

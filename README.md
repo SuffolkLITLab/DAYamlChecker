@@ -274,6 +274,30 @@ rendered branches are checked. `--fix` skips these files because generated line
 numbers cannot safely identify source edits.
 Template-aware formatting is outside this feature's scope.
 
+## Complexity review
+
+Default warnings cover concrete patterns that can be checked locally:
+
+- WG124: code overwrites a common Python or docassemble built-in.
+- WG314: a generic question names one concrete object in every field and never uses `x`.
+- WG315: `sets` repeats names already supplied by ordinary, unconditional fields.
+- WG316: a numeric validation condition can never be true.
+- WG317: a tiny scalar calculation is saved in its own code block and read only
+  once or twice in one other block. Using the expression directly can avoid
+  keeping an old answer after an edit.
+
+WG317 excludes calls, object aliases, larger calculations, explicit refresh or
+dependency declarations, and references it cannot confidently count. It checks
+local usage; an included file or Python module may use a variable too. Keep an
+intermediate variable when it intentionally saves a snapshot or has other users.
+Inlining removes that intermediate cache; downstream saved calculations may
+still need their own refresh rules.
+
+Use `--complexity` for broader review suggestions about single-use generic
+objects, question modifiers, and question-level validation. Those suggestions
+also match legitimate stock patterns. Review the context before changing logic.
+No complexity check rewrites an interview automatically.
+
 ## Suppressing checks
 
 You can suppress specific errors or warnings by their ID or finding class (`accessibility`, `style`, `translatability`, `spelling`, `general`). 

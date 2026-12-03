@@ -1,0 +1,29 @@
+# Source: https://github.com/SuffolkLITLab/docassemble-MwtPetitionForHarassmentProtect/blob/76a11a5f51b16b09cea7e1d922be7b61c267b6b2/docassemble/MwtPetitionForHarassmentProtect/data/questions/mwt_petition_for_harassment_protect.yml#L812
+# Excerpt; lint only. No interview or API code is executed.
+objects:
+  - users: ALPeopleList.using(ask_number=True,target_number=1)
+  - other_parties: ALPeopleList.using(ask_number=True,target_number=1)
+  - protected: ALPeopleList.using(ask_number=True,target_number=1)
+  - vul_person: ALPeopleList.using(ask_number=True,object_type=Individual)
+  - cases: DAList.using(ask_number=True,object_type=DAObject)
+  - minor: ALPeopleList.using(ask_number=True,object_type=Individual)
+  - household: ALPeopleList.using(ask_number=True,target_number=1)
+  - defendants: ALPeopleList.using(ask_number=True,target_number=1)
+  - confidential: ALPeopleList.using(ask_number=True,target_number=1)
+  - filer: ALPeopleList.using(ask_number=True,target_number=1)
+  - plaintiffs: ALPeopleList.using(ask_number=True,target_number=1)
+---
+id: Related Cases
+generic object: DAList
+question: |
+  Related Cases
+subquestion: |
+  List any other court cases or other restraining, protection, or no contact orders involving ${ protected_person_name } and/or the defendant.
+fields:
+  - "Court or County": cases[i].court_or_county
+    required: False
+  - "Case Name": cases[i].name
+    required: False
+  - "Case Number": cases[i].number
+    required: False
+list collect: True

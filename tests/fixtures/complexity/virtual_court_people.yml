@@ -1,0 +1,32 @@
+# Source: https://github.com/SuffolkLITLab/docassemble-MAVirtualCourt/blob/771186e7eb16a755f7795907089d6ac05c89abcd/docassemble/MAVirtualCourt/data/questions/basic-questions.yml#L352
+# Excerpt; lint only. No interview or API code is executed.
+objects:
+  - interview_metadata: DADict.using(object_type=DADict.using(auto_gather=False, gathered=True), auto_gather=False, gathered=True)
+  - users: PeopleList.using(there_are_any=True)
+  - children: PeopleList
+  - defendants: PeopleList
+  - plaintiffs: PeopleList
+  - plaintiff: Individual
+  - other_parties: PeopleList
+  - courts: DAList.using(auto_gather=False, gathered=True, complete_attribute='name') # Normally let's only have one court...
+  - macourts: MACourtList.using(courts=['housing_courts','bmc','district_courts','superior_courts','land_court', 'juvenile_courts', 'probate_and_family_courts','appeals_court'])  # this is for lookups
+  - witnesses: PeopleList
+  - docket_numbers: DAList
+  - caregivers: PeopleList
+  - guardians_ad_litem: PeopleList
+  - attorneys: PeopleList
+  - translators: PeopleList
+  - debt_collectors: PeopleList
+  - creditors: PeopleList
+---
+id: name of person
+generic object: Individual
+question: |
+  What is ${x.object_possessive('name')}?
+fields:
+  - First Name: x.name.first
+  - Middle Name: x.name.middle
+    required: False
+  - Last Name: x.name.last
+  - Suffix: x.name.suffix
+    required: False
