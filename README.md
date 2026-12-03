@@ -298,6 +298,12 @@ To globally suppress findings across all files being checked, pass a comma-separ
 python3 -m dayamlchecker --suppress accessibility,EG101 path/to/interview.yml
 ```
 
+## Repeated external side effects
+
+WG125 warns about unguarded `send_email`, `send_sms`, and recognized requests/httpx
+write calls in interview Python. It recognizes controlling task guards and
+matching task names. See [paired examples, repository cases, and limitations](docs/task-guard-review.md).
+
 ## Attachment Mako checks
 
 Normal validation compiles the Mako in `attachment` and `attachments` text, including

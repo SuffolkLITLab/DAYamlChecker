@@ -39,6 +39,7 @@ class MessageId(StrEnum):
     ATTACHMENT_MAKO_COMPILE_ERROR = "attachment_mako_compile_error"
     ATTACHMENT_MAKO_UNLOCATED_ERROR = "attachment_mako_unlocated_error"
 
+    UNGUARDED_SIDE_EFFECT = "unguarded_side_effect"
     PYTHON_CODE_TYPE = "python_code_type"
     PYTHON_SYNTAX_ERROR = "python_syntax_error"
     PYTHON_CODE_FUNCTION_DEF = "python_code_function_def"
@@ -450,6 +451,18 @@ MESSAGE_DEFINITIONS: dict[str, MessageDefinition] = {
         template=(
             "{location} has invalid Mako: {error}. docassemble compiles this text "
             "before assembling the document, so `skip undefined` cannot repair it"
+        ),
+    ),
+    MessageId.UNGUARDED_SIDE_EFFECT: MessageDefinition(
+        code="WG125",
+        severity=Severity.WARNING,
+        finding_class=FindingClass.GENERAL,
+        summary="External side effect lacks a task guard",
+        template=(
+            "`{call_name}` may repeat when docassemble re-evaluates this block; "
+            "guard it with task_not_yet_performed(task_name) and record successful "
+            "completion using the same task name (task= for send_email/send_sms, "
+            "or mark_task_as_performed() after a successful API call)"
         ),
     ),
     MessageId.PYTHON_CODE_TYPE: MessageDefinition(

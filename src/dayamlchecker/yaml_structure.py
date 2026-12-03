@@ -9,6 +9,7 @@ import re
 import sys
 
 from typing import Any, Callable, Iterator, Optional
+from dayamlchecker.task_guards import find_unguarded_calls
 from dayamlchecker.accessibility import (
     AccessibilityLintOptions,
     find_accessibility_findings,
@@ -2636,6 +2637,26 @@ def _find_errors_from_yaml(
         all_errors.extend(
             _find_attachment_mako_errors(doc, source_code, line_number, input_file)
         )
+
+        for python_key in ("code", "validation code"):
+            actual_key = doc_keys_lower.get(python_key)
+            python_code = doc.get(actual_key) if actual_key is not None else None
+            if isinstance(python_code, str):
+                unguarded = find_unguarded_calls(python_code)
+                if unguarded:
+                    positioned_doc = _make_yaml_parser().load(source_code)
+                    for python_line, call_name in unguarded:
+                        all_errors.append(
+                            make_finding(
+                                MessageId.UNGUARDED_SIDE_EFFECT,
+                                file_name=input_file,
+                                line_number=line_number
+                                + _yaml_path_line(
+                                    positioned_doc, (actual_key,), python_line
+                                ),
+                                call_name=call_name,
+                            )
+                        )
 
         block_id = _get_case_insensitive(doc, "id")
         if isinstance(block_id, str) and block_id.strip():
