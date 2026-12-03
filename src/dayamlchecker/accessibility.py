@@ -273,7 +273,6 @@ def find_accessibility_findings(
     findings.extend(_check_field_labels(doc, document_start_line))
     findings.extend(_check_choice_labels(doc, document_start_line))
     findings.extend(_check_duplicate_field_labels(doc, document_start_line))
-    findings.extend(_check_required_fields(doc, document_start_line))
     findings.extend(_check_validation_guidance(doc, document_start_line))
     findings.extend(_check_generic_validation_messages(doc, document_start_line))
     findings.extend(_check_ambiguous_button_text(doc, document_start_line))
@@ -616,29 +615,6 @@ def _check_duplicate_field_labels(
                 MessageId.ACCESSIBILITY_DUPLICATE_FIELD_LABEL,
                 line_number=always_visible_entries[0][0],
                 labels=", ".join(label for _, label, _ in always_visible_entries[:3]),
-            )
-        )
-    return findings
-
-
-def _check_required_fields(
-    doc: dict[str, Any], document_start_line: int
-) -> list[FindingDraft]:
-    findings: list[FindingDraft] = []
-    for field in _iter_fields(doc):
-        if not _is_truthy(field.get("required")):
-            continue
-        label = _extract_field_label(field)
-        hint = str(field.get("hint") or "")
-        help_text = str(field.get("help") or "")
-        combined = f"{label} {hint} {help_text}".lower()
-        if "required" in combined or "*" in f"{label}{hint}{help_text}":
-            continue
-        findings.append(
-            draft(
-                MessageId.ACCESSIBILITY_REQUIRED_FIELD_NOT_INDICATED,
-                line_number=_field_line_number(doc, field, document_start_line),
-                snippet=label or _extract_field_variable(field) or "<unknown field>",
             )
         )
     return findings
