@@ -57,6 +57,10 @@ class MessageId(StrEnum):
     JS_UNKNOWN_SCREEN_FIELD_PARTIAL = "js_unknown_screen_field_partial"
     JS_VAL_ARG_NOT_QUOTED = "js_val_arg_not_quoted"
 
+    SINGLE_USE_GENERIC_OBJECT = "single_use_generic_object"
+    QUESTION_LOGIC_MODIFIER = "question_logic_modifier"
+    COMPLEX_VALIDATION_CODE = "complex_validation_code"
+    SHADOWED_COMMON_HELPER = "shadowed_common_helper"
     UNKNOWN_KEYS = "unknown_keys"
     NO_POSSIBLE_TYPES = "no_possible_types"
     TOO_MANY_TYPES = "too_many_types"
@@ -644,6 +648,34 @@ MESSAGE_DEFINITIONS: dict[str, MessageDefinition] = {
         finding_class=FindingClass.GENERAL,
         summary="Variable target is empty",
         template="{target_key} must name a variable and cannot be empty",
+    ),
+    MessageId.SINGLE_USE_GENERIC_OBJECT: MessageDefinition(
+        code="WG314",
+        severity=Severity.WARNING,
+        finding_class=FindingClass.GENERAL,
+        summary="Generic object has only one locally declared instance",
+        template="generic object `{class_name}` has only one locally declared instance, `{instance}`; consider targeting that instance directly unless this block serves a reusable pattern or objects declared elsewhere",
+    ),
+    MessageId.QUESTION_LOGIC_MODIFIER: MessageDefinition(
+        code="WG315",
+        severity=Severity.WARNING,
+        finding_class=FindingClass.GENERAL,
+        summary="Question modifier hides interview flow",
+        template="question modifier `{modifier}` adds implicit flow or invalidation logic; consider explicit interview-order logic, retaining the modifier when dependency resolution requires it",
+    ),
+    MessageId.COMPLEX_VALIDATION_CODE: MessageDefinition(
+        code="WG316",
+        severity=Severity.WARNING,
+        finding_class=FindingClass.GENERAL,
+        summary="Question-level validation needs review",
+        template="review validation code: prefer field modifiers for single-field checks; retain cross-field validation or necessary DAUndefined type updates, and avoid unrelated assignments or side effects",
+    ),
+    MessageId.SHADOWED_COMMON_HELPER: MessageDefinition(
+        code="WG124",
+        severity=Severity.WARNING,
+        finding_class=FindingClass.GENERAL,
+        summary="Interview code shadows a common helper",
+        template="interview code redefines `{name}`, shadowing a Python or docassemble helper; choose a distinct name to avoid changing later calls",
     ),
     MessageId.GENERALIZED_BLOCK_ALWAYS_RUNS: MessageDefinition(
         code="EG313",

@@ -22,6 +22,7 @@ from dayamlchecker.messages import (
     draft,
     make_finding,
 )
+from dayamlchecker.complexity import find_complexity_findings
 from dayamlchecker.style import (
     ParsedInterviewDocument,
     StyleLintOptions,
@@ -232,6 +233,7 @@ def _apply_dayc_suppressions_from_files(findings: list[Finding]) -> list[Finding
 @dataclass(frozen=True)
 class RuntimeOptions:
     accessibility_error_on_widgets: frozenset[str] = field(default_factory=frozenset)
+    complexity_enabled: bool = False
     style_enabled: bool = False
     style_include_llm: bool = False
     style_vocabulary_only: bool = False
@@ -2723,6 +2725,14 @@ def _find_errors_from_yaml(
                     input_file=input_file,
                 )
             )
+    if not has_yaml_parse_errors:
+        all_errors.extend(
+            find_complexity_findings(
+                parsed_docs,
+                input_file=input_file,
+                enabled=runtime_options.complexity_enabled,
+            )
+        )
     style_options = runtime_options.style_options()
     if style_options.enabled and not has_yaml_parse_errors:
         all_errors.extend(
@@ -3163,6 +3173,11 @@ def main(argv: Optional[list[str]] = None) -> int:
         ),
     )
     parser.add_argument(
+        "--complexity",
+        action="store_true",
+        help="Review single-use generic objects, question logic modifiers, and validation code.",
+    )
+    parser.add_argument(
         "--style",
         action="store_true",
         help="Enable Assembly Line style lint checks.",
@@ -3434,6 +3449,7 @@ def main(argv: Optional[list[str]] = None) -> int:
             for widget in args.accessibility_error_on_widgets
             if widget.strip()
         ),
+        complexity_enabled=args.complexity,
         style_enabled=args.style or args.style_llm or args.style_require_custom_theme,
         style_include_llm=args.style_llm,
         style_review_level=args.style_review_level,

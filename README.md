@@ -274,6 +274,13 @@ rendered branches are checked. `--fix` skips these files because generated line
 numbers cannot safely identify source edits.
 Template-aware formatting is outside this feature's scope.
 
+## Complexity review
+
+Use `--complexity` to review single-use generic objects, question logic modifiers,
+and question-level validation. Helper-shadowing warning WG124 runs by default.
+See [paired examples and scope decisions](docs/complexity-review.md) before
+turning these advisory checks into project policy.
+
 ## Suppressing checks
 
 You can suppress specific errors or warnings by their ID or finding class (`accessibility`, `style`, `translatability`, `spelling`, `general`). 
