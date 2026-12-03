@@ -457,12 +457,15 @@ MESSAGE_DEFINITIONS: dict[str, MessageDefinition] = {
         code="WG125",
         severity=Severity.WARNING,
         finding_class=FindingClass.GENERAL,
-        summary="External side effect lacks a task guard",
+        summary="Call may send duplicate messages or create duplicate records",
         template=(
-            "`{call_name}` may repeat when docassemble re-evaluates this block; "
-            "guard it with task_not_yet_performed(task_name) and record successful "
-            "completion using the same task name (task= for send_email/send_sms/DAWeb, "
-            "or mark_task_as_performed() after confirming success)"
+            "docassemble may run `{call_name}` more than once as the interview "
+            "continues. This can send the same email, text, or fax multiple times, "
+            "or create duplicate database records or interview sessions. "
+            "Use if task_not_yet_performed(task_name): to check before running "
+            "the call. Record success with the same task name using task= "
+            "(send_email/send_sms/DAWeb) or mark_task_as_performed() "
+            "after confirming success."
         ),
     ),
     MessageId.PYTHON_CODE_TYPE: MessageDefinition(

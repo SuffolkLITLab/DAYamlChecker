@@ -300,6 +300,10 @@ python3 -m dayamlchecker --suppress accessibility,EG101 path/to/interview.yml
 
 ## Repeated external side effects
 
+docassemble can run a code block again as the interview continues. Without a
+check to prevent repeats, a call can send the same email, text, or fax multiple
+times, or create duplicate database records or interview sessions.
+
 WG125 warns about unguarded messaging (`send_email`, `send_sms`, `send_fax`),
 `create_session`, and recognized HTTP writes in interview Python. HTTP recognition
 covers requests/httpx module calls, locally constructed Session/Client objects,
