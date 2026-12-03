@@ -165,3 +165,46 @@ def test_complexity_cli_is_opt_in(tmp_path, monkeypatch, capsys):
         )
         main()
         assert ("WG314" in capsys.readouterr().out) is expected
+
+
+@pytest.mark.parametrize(
+    "declaration",
+    [
+        "parties: PeopleList",
+        "parties: DAList.using(object_type=Individual).using(there_are_any=True)",
+        "parties: DAList.using(object_type=Individual.using(gathered=True))",
+        "opponent: Individual.using(a=1).using(b=2)",
+    ],
+)
+def test_chained_declarations_are_reuse(declaration):
+    assert "WG314" not in codes(
+        SINGLE.replace(
+            "  - client: Individual", "  - client: Individual\n  - " + declaration
+        )
+    )
+
+
+def test_dynamic_choices_do_not_hide_sets_review():
+    assert "WG315" in codes(
+        "question: Color\nfields:\n  - Color: color\n    code: get_colors()\nsets: other_var"
+    )
+
+
+@pytest.mark.parametrize(
+    "filename,code,expected",
+    [
+        ("virtual_court_people.yml", "WG314", False),
+        ("immigration_aliases.yml", "WG314", False),
+        ("related_cases.yml", "WG314", True),
+        ("efsp_generated_fields.yml", "WG315", False),
+        ("ssa_dates.yml", "WG316", True),
+        ("recipe_signature.yml", "WG315", True),
+    ],
+)
+def test_real_interview_patterns(filename, code, expected):
+    # Dates demonstrate a justified match: this advisory still needs human review.
+    from pathlib import Path
+
+    source = (Path(__file__).parent / "fixtures" / "complexity" / filename).read_text()
+    assert (code in codes(source)) is expected
+    assert code not in codes(source, enabled=False)

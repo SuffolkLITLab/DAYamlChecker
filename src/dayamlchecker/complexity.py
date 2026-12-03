@@ -15,6 +15,25 @@ def _normalized(doc: dict[str, Any]) -> dict[str, Any]:
     return {key.lower(): value for key, value in doc.items() if isinstance(key, str)}
 
 
+_MODIFIER_ADVICE = {
+    "if": "`if` chooses when this question can supply an answer. If you only need to control question order, consider putting that order in a code block. Keep `if` when choosing between different questions for the same answer.",
+    "need": "`need` gets these values before showing the question. Consider putting the main interview steps in an interview-order code block. Keep `need` for preparation that belongs to this screen.",
+    "sets": "`sets` tells docassemble which answers this question supplies. Ordinary fields already do this. Keep `sets` when answers come from generated fields or button code.",
+    "undefine": "`undefine` forgets these answers before showing the question. Keep it if the user should answer again. For a calculated value that changes with another answer, consider `depends on` on its code block.",
+    "reconsider": "`reconsider` refreshes these values before showing the question. For calculations based on other answers, consider `depends on` on their code blocks. Keep `reconsider` when the screen needs fresh data from elsewhere.",
+}
+
+
+def _declared_class(node: ast.AST) -> ast.AST:
+    while (
+        isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Attribute)
+        and node.func.attr == "using"
+    ):
+        node = node.func.value
+    return node
+
+
 def _single_instances(docs: list[ParsedInterviewDocument]) -> dict[str, str]:
     instances: dict[str, set[str]] = {}
     repeated: set[str] = set()
@@ -32,17 +51,11 @@ def _single_instances(docs: list[ParsedInterviewDocument]) -> dict[str, str]:
                     node = ast.parse(expression, mode="eval").body
                 except (SyntaxError, ValueError):
                     continue
-                class_node = (
-                    node.func.value
-                    if isinstance(node, ast.Call)
-                    and isinstance(node.func, ast.Attribute)
-                    and node.func.attr == "using"
-                    else node
-                )
+                class_node = _declared_class(node)
                 if isinstance(class_node, ast.Name):
                     collection_types = {
                         "ALPeopleList": "ALIndividual",
-                        "IndividualList": "Individual",
+                        "PeopleList": "Individual",
                     }
                     if class_node.id in collection_types:
                         repeated.add(collection_types[class_node.id])
@@ -50,12 +63,17 @@ def _single_instances(docs: list[ParsedInterviewDocument]) -> dict[str, str]:
                     if "[" in variable or "generic object" in _normalized(parsed.doc):
                         repeated.add(class_node.id)
                 # A collection of a type is already reuse, even if declared once.
-                if isinstance(node, ast.Call):
+                while (
+                    isinstance(node, ast.Call)
+                    and isinstance(node.func, ast.Attribute)
+                    and node.func.attr == "using"
+                ):
                     for keyword in node.keywords:
-                        if keyword.arg == "object_type" and isinstance(
-                            keyword.value, ast.Name
-                        ):
-                            repeated.add(keyword.value.id)
+                        if keyword.arg == "object_type":
+                            element = _declared_class(keyword.value)
+                            if isinstance(element, ast.Name):
+                                repeated.add(element.id)
+                    node = node.func.value
     return {
         name: next(iter(values))
         for name, values in instances.items()
@@ -122,7 +140,7 @@ def find_complexity_findings(
         generic = doc.get("generic object")
         if isinstance(generic, str) and generic in single_instances:
             # x[i] handles repeated objects rather than a single concrete target.
-            if not re.search(r"\bx\s*\[", parsed.source_code):
+            if not re.search(r"\bx(?:\s*\.\s*\w+)*\s*\[", parsed.source_code):
                 emit(
                     MessageId.SINGLE_USE_GENERIC_OBJECT,
                     "generic object",
@@ -132,8 +150,15 @@ def find_complexity_findings(
         if "question" not in doc:
             continue
         fields = doc.get("fields")
-        dynamic_fields = isinstance(fields, list) and any(
-            isinstance(field, dict) and "code" in _normalized(field) for field in fields
+        dynamic_fields = (
+            isinstance(fields, dict) and "code" in _normalized(fields)
+        ) or (
+            isinstance(fields, list)
+            and any(
+                isinstance(field, dict)
+                and set(_normalized(field)) - {"__line__"} == {"code"}
+                for field in fields
+            )
         )
         for key in ("if", "need", "sets", "undefine", "reconsider"):
             if key not in doc or doc[key] is False:
@@ -142,7 +167,12 @@ def find_complexity_findings(
                 continue
             if key == "need" and "review" in doc:
                 continue
-            emit(MessageId.QUESTION_LOGIC_MODIFIER, key, modifier=key)
+            emit(
+                MessageId.QUESTION_LOGIC_MODIFIER,
+                key,
+                modifier=key,
+                advice=_MODIFIER_ADVICE[key],
+            )
         if (
             isinstance(doc.get("validation code"), str)
             and doc["validation code"].strip()

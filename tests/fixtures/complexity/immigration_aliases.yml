@@ -1,0 +1,15 @@
+# Source: https://github.com/SuffolkLITLab/docassemble-ImmigrationWorkAuthorization/blob/76e125469017aad3a0731305725576a0fec4dd8d/docassemble/ImmigrationWorkAuthorization/data/questions/main.yml#L642
+# Excerpt; lint only. No interview or API code is executed.
+objects:
+  - signed_in_user: ALIndividual
+  - workshop: ALAddress
+---
+generic object: ALIndividual
+id: x i name
+question: |
+  What was ${ x }'s ${ ordinal(i) } alias or other name?
+fields:
+  - First name: x.aliases[i].first
+  - Middle name: x.aliases[i].middle
+    required: False
+  - Last name: x.aliases[i].last
